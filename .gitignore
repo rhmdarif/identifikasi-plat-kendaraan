@@ -9,3 +9,5 @@ archive/
 dataset/
 indonesian motorcycle plate.v1-plat.yolov8/
 .pytest_cache/
+anti-slop/
+docs/superpowers/

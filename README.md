@@ -73,7 +73,6 @@ model/                        bobot YOLO, fast-plate-ocr, EasyOCR, dan CLIP (±1
 contoh/                       foto contoh untuk aplikasi
 hasil/                        tabel (.md/.csv), contoh gagal, tangkapan layar aplikasi
 tests/                        test pytest
-docs/superpowers/             dokumen desain dan rencana kerja
 ```
 
 ## Mengunduh dataset dan model
