@@ -107,6 +107,25 @@ Setiap folder berisi `data.yaml` dan folder `train/` (D1 dan D2 juga `valid/` da
 versi yang tertulis di tautan: `data/label_uji.csv` merujuk nama file foto dari versi tersebut,
 sehingga versi lain tidak akan cocok dengan label uji.
 
+#### Dataset tambahan (opsional, tidak dipakai skrip)
+
+Folder `archive/` berisi dataset Kaggle yang ikut dikumpulkan saat memilih data, tetapi tidak
+dipakai oleh skrip mana pun. Dataset ini salah satu sumber gabungan D1, jadi sebagian fotonya sudah
+ada di D1. Isinya foto plat motor yang dinamai sesuai nomornya (mis. `AA4795BE.jpg`) dan
+`DatasetCharacter/` berupa potongan karakter per folder 0–9 dan A–Z (±37 ribu foto, 1,1 GB).
+
+| Dataset | Sumber | Lisensi | Folder tujuan |
+|---|---|---|---|
+| *dataset plat nomor motor indonesia* (haarcascadeplatenumber) v10, CaasperART | <https://www.kaggle.com/datasets/caasperart/haarcascadeplatenumber> | tidak dicantumkan pembuatnya | `archive/` |
+
+Cara unduh: masuk ke Kaggle, buka tautannya, klik **Download** (berkas `archive.zip`), lalu ekstrak
+isinya ke `archive/`. Bisa juga lewat Kaggle CLI (`pip install kaggle`, lalu simpan token API dari
+pengaturan akun Kaggle di `~/.kaggle/kaggle.json`):
+
+```bash
+kaggle datasets download -d caasperart/haarcascadeplatenumber -p archive --unzip
+```
+
 ### Model
 
 Jalankan dari folder proyek (Linux/macOS). Di Windows, unduh tiap URL lewat browser lalu simpan
@@ -331,8 +350,10 @@ ditambahkan satu per satu (`hasil/ocr_ablasi.md`), untuk dua mesin OCR. Angka = 
 - *Plat nomor kendaraan Indonesia* (D1), Denny, Roboflow Universe, CC BY 4.0 —
   <https://universe.roboflow.com/denny-pmzkg/plat-nomor-kendaraan-indonesia/dataset/2>
   (diekspor dari workspace `institut-teknologi-sumatera-di1xu`; halaman Universe kini mengarah ke
-  `denny-pmzkg`). Dataset ini sendiri gabungan dari dataset Kaggle *haarcascadeplatenumber*,
-  *plat-nomor*, dan Roboflow *dataset-plat-nomor*.
+  `denny-pmzkg`). Dataset ini sendiri gabungan dari dataset Kaggle *haarcascadeplatenumber*
+  (<https://www.kaggle.com/datasets/caasperart/haarcascadeplatenumber>, juga isi folder `archive/`),
+  Kaggle *plat-nomor* (<https://www.kaggle.com/datasets/agungcahyo959/plat-nomor>), dan Roboflow
+  *dataset-plat-nomor* (<https://universe.roboflow.com/ranias-workspace/dataset-plat-nomor>).
 - *License-Plate-Indonesia* (D2), ali-mustofa-cxrgi, Roboflow Universe, CC BY 4.0 —
   <https://universe.roboflow.com/ali-mustofa-cxrgi/license-plate-indonesia/dataset/1>
 - *indonesian motorcycle plate* (DM), habib robbani, Roboflow Universe, CC BY 4.0 —
