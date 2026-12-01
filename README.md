@@ -66,18 +66,97 @@ scripts/siapkan_data.py       menyusun data/ dari dataset/
 scripts/latih_plat.py         melatih detektor plat
 scripts/evaluasi.py           evaluasi dan tabel ablasi → hasil/
 scripts/aplikasi.py           aplikasi demo Gradio
-dataset/                      tiga dataset asli dari Roboflow (tidak diubah)
-data/                         data turunan + data/label_uji.csv (label uji buatan tangan)
-model/                        bobot YOLO, fast-plate-ocr, EasyOCR, dan CLIP (±1,9 GB; untuk berjalan offline)
+dataset/                      tiga dataset asli dari Roboflow (tidak diubah; diunduh terpisah)
+data/                         data turunan + data/label_uji.csv (label uji buatan tangan, ada di repositori)
+model/                        bobot YOLO, fast-plate-ocr, EasyOCR, dan CLIP (±1,9 GB; untuk berjalan offline;
+                              hanya model/plat.pt yang ada di repositori, sisanya diunduh terpisah)
 contoh/                       foto contoh untuk aplikasi
 hasil/                        tabel (.md/.csv), contoh gagal, tangkapan layar aplikasi
 tests/                        test pytest
 docs/superpowers/             dokumen desain dan rencana kerja
 ```
 
+## Mengunduh dataset dan model
+
+Dataset (±500 MB) dan bobot model pihak ketiga (±1,7 GB) tidak disimpan di repositori ini karena
+terlalu besar. Yang sudah ada di repositori: `model/plat.pt` (detektor plat hasil latihan proyek ini)
+dan `data/label_uji.csv` (label uji buatan tangan).
+
+Yang perlu diunduh tergantung tujuannya:
+
+| Tujuan | Perlu dataset | Perlu model |
+|---|---|---|
+| Menjalankan aplikasi demo saja | tidak | YOLO11n, fast-plate-ocr, CLIP |
+| Evaluasi (`evaluasi.py`) | ya | semua, termasuk EasyOCR |
+| Melatih ulang detektor plat (`latih_plat.py`) | ya | YOLO11n |
+
+### Dataset
+
+Ketiga dataset ada di Roboflow Universe (lisensi CC BY 4.0; perlu akun Roboflow gratis). Untuk
+masing-masing: buka tautannya, klik **Download Dataset**, pilih format **YOLOv8** dan
+**Download zip to computer**, lalu ekstrak ke dalam `dataset/` dengan nama folder persis seperti di
+tabel (dipakai oleh `scripts/siapkan_data.py`).
+
+| Kode | Halaman unduh (versi harus sama) | Folder tujuan |
+|---|---|---|
+| D1 | <https://universe.roboflow.com/denny-pmzkg/plat-nomor-kendaraan-indonesia/dataset/2> | `dataset/Plat nomor kendaraan Indonesia.v2i.yolov8/` |
+| D2 | <https://universe.roboflow.com/ali-mustofa-cxrgi/license-plate-indonesia/dataset/1> | `dataset/License-Plate-Indonesia.v1i.yolov8/` |
+| DM | <https://universe.roboflow.com/habib-robbani/indonesian-motorcycle-plate/dataset/1> | `dataset/indonesian motorcycle plate.v1-plat.yolov8/` |
+
+Setiap folder berisi `data.yaml` dan folder `train/` (D1 dan D2 juga `valid/` dan `test/`). Pakai
+versi yang tertulis di tautan: `data/label_uji.csv` merujuk nama file foto dari versi tersebut,
+sehingga versi lain tidak akan cocok dengan label uji.
+
+### Model
+
+Jalankan dari folder proyek (Linux/macOS). Di Windows, unduh tiap URL lewat browser lalu simpan
+dengan nama dan lokasi seperti daftar "Hasil akhirnya" di bawah (berkas zip EasyOCR diekstrak dulu).
+
+```bash
+mkdir -p model/fast_plate_ocr model/easyocr model/clip
+
+# YOLO11n COCO: deteksi kendaraan dan titik awal latihan detektor plat (5,6 MB)
+curl -L -o model/yolo11n.pt \
+  https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt
+
+# fast-plate-ocr cct-s-v2-global: OCR plat yang dipakai aplikasi (5,3 MB)
+curl -L -o model/fast_plate_ocr/cct_s_v2_global.onnx \
+  https://github.com/ankandrew/cnn-ocr-lp/releases/download/arg-plates/cct_s_v2_global.onnx
+curl -L -o model/fast_plate_ocr/cct_s_v2_global_plate_config.yaml \
+  https://github.com/ankandrew/cnn-ocr-lp/releases/download/arg-plates/cct_s_v2_global_plate_config.yaml
+
+# CLIP ViT-L/14 LAION-2B: warna kendaraan (1,7 GB). Tanpa berkas ini aplikasi tetap berjalan,
+# tetapi warna ditentukan dengan aturan HSV yang jauh kurang akurat.
+curl -L -o model/clip/vit_l_14_laion2b.bin \
+  https://huggingface.co/laion/CLIP-ViT-L-14-laion2B-s32B-b82K/resolve/main/open_clip_pytorch_model.bin
+
+# EasyOCR: hanya untuk pembanding di evaluasi (98 MB setelah diekstrak)
+curl -L -o model/easyocr/craft.zip \
+  https://github.com/JaidedAI/EasyOCR/releases/download/pre-v1.1.6/craft_mlt_25k.zip
+curl -L -o model/easyocr/english_g2.zip \
+  https://github.com/JaidedAI/EasyOCR/releases/download/v1.3/english_g2.zip
+unzip -o model/easyocr/craft.zip -d model/easyocr && unzip -o model/easyocr/english_g2.zip -d model/easyocr
+rm model/easyocr/*.zip
+```
+
+Hasil akhirnya:
+
+```
+model/plat.pt                                         (dari repositori)
+model/yolo11n.pt
+model/fast_plate_ocr/cct_s_v2_global.onnx
+model/fast_plate_ocr/cct_s_v2_global_plate_config.yaml
+model/clip/vit_l_14_laion2b.bin
+model/easyocr/craft_mlt_25k.pth
+model/easyocr/english_g2.pth
+```
+
+Semua model dimuat dari berkas lokal ini, jadi setelah diunduh aplikasi tidak butuh internet.
+
 ## Cara menjalankan
 
-Semua perintah dijalankan dari folder proyek.
+Semua perintah dijalankan dari folder proyek. Unduh dulu dataset dan model yang diperlukan
+(lihat bagian sebelumnya).
 
 1. Lingkungan (sekali saja; butuh Python 3.12):
    ```bash
@@ -90,7 +169,8 @@ Semua perintah dijalankan dari folder proyek.
    ```bash
    .venv/bin/python scripts/siapkan_data.py
    ```
-3. Latih detektor plat (GPU, ±40 menit pada GTX 1660 Super; hasil uji ke `hasil/deteksi_plat.md`):
+3. Latih detektor plat (opsional, karena `model/plat.pt` sudah ada di repositori dan langkah ini
+   menimpanya; GPU, ±40 menit pada GTX 1660 Super; hasil uji ke `hasil/deteksi_plat.md`):
    ```bash
    .venv/bin/python scripts/latih_plat.py
    ```
