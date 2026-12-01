@@ -1,0 +1,7 @@
+{
+  "mesin": "fast-plate-ocr",
+  "konfigurasi": "+ grayscale",
+  "langkah": [
+    "grayscale"
+  ]
+}

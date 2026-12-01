@@ -1,0 +1,9 @@
+.venv/
+model/
+data/
+__pycache__/
+.superpowers/
+archive/
+dataset/
+indonesian motorcycle plate.v1-plat.yolov8/
+.pytest_cache/

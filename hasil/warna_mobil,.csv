@@ -1,0 +1,10 @@
+,Hitam,Putih,Abu-abu,Merah,Biru,Hijau,Kuning,Coklat,tidak ada
+Hitam,17,0,0,0,1,0,0,0,1
+Putih,0,15,0,0,1,0,0,0,0
+Abu-abu,2,2,18,0,0,0,0,0,0
+Merah,1,0,0,2,0,0,0,0,0
+Biru,0,0,0,0,0,0,0,0,0
+Hijau,0,0,0,0,1,2,2,0,0
+Kuning,1,0,0,0,0,0,6,0,0
+Coklat,0,0,0,0,0,0,0,1,0
+tidak ada,0,0,0,0,0,0,0,0,0
